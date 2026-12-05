@@ -53,23 +53,24 @@ public class LocationExtTests
         //locationOverride2.EnableParentReferencesRemoved = [placedNpcOverride.ToLink()];
 
         void CheckGetAllRefs(
+            ILocationGetter winningOverride,
             ModKey highestOverrideModKey,
             IEnumerable<FormKey> expectedRemovable,
             IEnumerable<FormKey> expectedIrremovable)
         {
-            locationBase.AllLocationRefTypesReferences(linkCache, highestOverrideModKey)
+            winningOverride.AllLocationRefTypesReferences(linkCache, highestOverrideModKey)
                 .Select(rt => rt.Ref.FormKey).ShouldBe(expectedRemovable, ignoreOrder: true);
-            locationBase.AllPersistentActorReferences(linkCache, highestOverrideModKey)
+            winningOverride.AllPersistentActorReferences(linkCache, highestOverrideModKey)
                 .Select(rt => rt.Actor.FormKey).ShouldBe(expectedRemovable, ignoreOrder: true);
-            locationBase.AllUniqueActorReferences(linkCache, highestOverrideModKey)
+            winningOverride.AllUniqueActorReferences(linkCache, highestOverrideModKey)
                 .Select(rt => rt.Ref.FormKey).ShouldBe(expectedRemovable, ignoreOrder: true);
-            locationBase.AllInitiallyDisabledReferences(linkCache, highestOverrideModKey)
+            winningOverride.AllInitiallyDisabledReferences(linkCache, highestOverrideModKey)
                 .Select(rt => rt.FormKey).ShouldBe(expectedIrremovable, ignoreOrder: true);
-            locationBase.AllEnableParentReferences(linkCache, highestOverrideModKey)
+            winningOverride.AllEnableParentReferences(linkCache, highestOverrideModKey)
                 .Select(rt => rt.Ref.FormKey).ShouldBe(expectedIrremovable, ignoreOrder: true);
         }
-        CheckGetAllRefs(modBase.ModKey, [placedNpcBase.FormKey], [placedNpcBase.FormKey]);
-        CheckGetAllRefs(modOverride1.ModKey, [placedNpcBase.FormKey, placedNpcOverride.FormKey], [placedNpcBase.FormKey, placedNpcOverride.FormKey]);
-        CheckGetAllRefs(modOverride2.ModKey, [placedNpcBase.FormKey], [placedNpcBase.FormKey, placedNpcOverride.FormKey]);
+        CheckGetAllRefs(locationBase, modBase.ModKey, [placedNpcBase.FormKey], [placedNpcBase.FormKey]);
+        CheckGetAllRefs(locationOverride1, modOverride1.ModKey, [placedNpcBase.FormKey, placedNpcOverride.FormKey], [placedNpcBase.FormKey, placedNpcOverride.FormKey]);
+        CheckGetAllRefs(locationOverride2, modOverride2.ModKey, [placedNpcBase.FormKey], [placedNpcBase.FormKey, placedNpcOverride.FormKey]);
     }
 }
